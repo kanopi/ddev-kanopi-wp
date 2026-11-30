@@ -8,6 +8,8 @@
 ## Aliases: refresh,db:refresh
 ## Flags: [{"Name":"force","Shorthand":"f","Usage":"Force creation of new backup regardless of age"}]
 
+set -euo pipefail
+
 green='\033[0;32m'
 yellow='\033[1;33m'
 red='\033[0;31m'
@@ -17,15 +19,15 @@ user_command='ddev wp-restore-admin-user'
 # Parse command line arguments
 FORCE_BACKUP=false
 # Get hosting environment from environment variable, default based on provider
-ENVIRONMENT="$HOSTING_ENV"
+ENVIRONMENT="${HOSTING_ENV:-}"
 if [ -z "$ENVIRONMENT" ]; then
-  if [[ "$HOSTING_PROVIDER" == "pantheon" ]]; then
+  if [[ "${HOSTING_PROVIDER:-}" == "pantheon" ]]; then
     ENVIRONMENT="dev"
-  elif [[ "$HOSTING_PROVIDER" == "wpengine" ]]; then
-    ENVIRONMENT="$HOSTING_SITE"
-  elif [[ "$HOSTING_PROVIDER" == "kinsta" ]]; then
+  elif [[ "${HOSTING_PROVIDER:-}" == "wpengine" ]]; then
+    ENVIRONMENT="${HOSTING_SITE:-}"
+  elif [[ "${HOSTING_PROVIDER:-}" == "kinsta" ]]; then
     ENVIRONMENT="live"
-  elif [[ "$HOSTING_PROVIDER" == "remote" ]]; then
+  elif [[ "${HOSTING_PROVIDER:-}" == "remote" ]]; then
     ENVIRONMENT=""  # No environment needed for remote
   else
     ENVIRONMENT="dev"
@@ -40,7 +42,7 @@ for arg in "$@"; do
       ;;
     *)
       # Skip DDEV internal parameters (like "2") and set environment if valid
-      if [ "$arg" != "2" ] && [ -z "$ENVIRONMENT_SET" ]; then
+      if [ "$arg" != "2" ] && [ -z "${ENVIRONMENT_SET:-}" ]; then
         ENVIRONMENT="$arg"
         ENVIRONMENT_SET=true
       fi
@@ -49,7 +51,7 @@ for arg in "$@"; do
   esac
 done
 
-cd ${DDEV_APPROOT}
+cd "${DDEV_APPROOT}"
 
 # Get the hosting provider
 HOSTING_PROVIDER="${HOSTING_PROVIDER:-pantheon}"
@@ -152,7 +154,7 @@ fi
 # Common post-refresh cleanup and setup
 echo -e "\n${yellow}Running post-refresh cleanup and setup...${NC}"
 
-cd "${DDEV_APPROOT}/${DOCROOT}"
+cd "${DDEV_APPROOT}/${DOCROOT:-}"
 
 # Flush caches and rewrite rules
 echo -e "${yellow}Flushing caches and rewrite rules...${NC}"
